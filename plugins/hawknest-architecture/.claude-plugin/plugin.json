@@ -1,0 +1,19 @@
+{
+  "name": "hawknest-architecture",
+  "version": "0.4.0",
+  "description": "Hawk Nest enterprise-architecture governance kit: the credibility-gate PreToolUse hook (cite every claim or flag a gap; the corpus is read-only) plus the C4/Mermaid + grounded-synthesis skills and the doc-validator agent. Pairs with the separately-registered 'architecture' MCP for read access to the curated knowledge base.",
+  "author": {
+    "name": "Paulo Falcao"
+  },
+  "keywords": [
+    "architecture",
+    "c4",
+    "enterprise-architecture",
+    "provenance",
+    "knowledge-base",
+    "governance",
+    "hooks"
+  ],
+  "license": "Apache-2.0",
+  "repository": "https://github.com/Hawk-Nest/hawknest-architecture-plugin"
+}
