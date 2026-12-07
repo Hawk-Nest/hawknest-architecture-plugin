@@ -1,0 +1,5 @@
+{
+  "env": {
+    "PROVENANCE_CORPUS_ROOTS": "/replace/with/your/read-only/corpus:/another/corpus/root"
+  }
+}

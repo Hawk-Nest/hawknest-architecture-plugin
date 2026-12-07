@@ -1,0 +1,24 @@
+{
+  "$schema": "./manifest.schema.json",
+  "version": 1,
+  "description": "Approved-source allowlist (the citation manifest). Add one entry per cited source under approved_sources; a refresh pass fills sha256/mtime/size. The credibility-gate hook blocks any citation to a file absent from this list, AND any citation to an entry that is not citable: citable means status 'active' or 'pending-review' with an approved_sha256 that is a real sha256 digest (64 lowercase hex characters, the recorded human ruling). The _example_source_entry below ships a PLACEHOLDER there on purpose, so a copy of it is refused until you record the real hash.",
+  "canonical_roots": [
+    {
+      "path": "/replace/with/your/read-only/corpus",
+      "min_mtime": "2022-01-01"
+    }
+  ],
+  "approved_sources": [],
+  "_example_source_entry": {
+    "id": "example-doc",
+    "path": "~/path/to/your/read-only/corpus/Example Folder/example-spec.docx",
+    "status": "active",
+    "sha256": "<filled by refresh.py>",
+    "approved_sha256": "REPLACE-WITH-THE-SHA256-OF-THE-CONTENT-YOU-APPROVED (shasum -a 256 <file>); this field IS the human ruling",
+    "mtime": "<filled by refresh.py>",
+    "size": 0,
+    "solution": "example-solution",
+    "added": "2026-01-01",
+    "note": "Inert copy-paste reference, not a real source. Delete or replace. As shipped this entry is deliberately NOT citable: approved_sha256 holds placeholder text, and the gate accepts only a real sha256 digest (64 lowercase hex characters). Replace it with the hash of the content you approved (for example the output of `shasum -a 256 <file>`). Being listed here is not the same as having been ruled on."
+  }
+}

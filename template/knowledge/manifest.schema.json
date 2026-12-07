@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example/architecture-governance/knowledge/manifest.schema.json",
+  "title": "Approved source manifest",
+  "description": "Reference schema for knowledge/manifest.json — the citation allowlist (prose companion: see CLAUDE.md §3). NOTE: This schema documents the shape for editors/humans; enforce it in CI with your validator of choice.",
+  "type": "object",
+  "required": ["version", "approved_sources"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Manifest currently self-references the prose note via a relative path; allowed but not constrained.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Manifest format version.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "canonical_roots": {
+      "description": "Directories refresh.py watches for new files (stubbed into _inbox/). An entry is a plain path string (scan everything) or {path, min_mtime}: min_mtime makes the NEW-FILE scan ignore files last modified before that ISO date (inclusive). Drift checks on approved sources are never filtered.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "required": ["path"],
+            "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "min_mtime": {
+                "description": "ISO-8601 date; policy floor — new-file scan ignores files older than this.",
+                "type": "string",
+                "minLength": 1
+              },
+              "last_scan": {
+                "description": "ISO-8601 watermark maintained by refresh.py: advanced to --max-mtime after a block run, or to the scan start time after a full run. Effective scan floor = max(min_mtime, last_scan). Delete to force a rescan from min_mtime.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source_of_truth": {
+      "description": "Upstream authority (the International SMB share).",
+      "type": "object",
+      "required": ["path", "type", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" }
+      }
+    },
+    "approved_sources": {
+      "description": "One entry per cited source. id/path/status are mandatory; refresh.py fills sha256/mtime.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/source_entry" }
+    },
+    "_example_source_entry": {
+      "description": "Inert template kept in-file as a copy-paste reference; not a real source.",
+      "$ref": "#/$defs/source_entry"
+    }
+  },
+  "$defs": {
+    "status": {
+      "description": "active = current; pending-review = source changed (re-validate); orphaned = source missing.",
+      "type": "string",
+      "enum": ["active", "pending-review", "orphaned"]
+    },
+    "source_entry": {
+      "type": "object",
+      "required": ["id", "path", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Short stable slug used in citations as a shorthand for the full path. Must be unique across approved_sources.",
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "description": "Absolute (~-expanded) path to the source file in the read-only corpus.",
+          "type": "string",
+          "minLength": 1
+        },
+        "status": { "$ref": "#/$defs/status" },
+        "sha256": {
+          "description": "Last OBSERVED content hash, recorded by refresh.py. Not constrained here because the inert _example entry carries a placeholder; for a REAL approved_sources entry pipeline/validate_manifest.py enforces the 64-lowercase-hex shape.",
+          "type": "string"
+        },
+        "approved_sha256": {
+          "description": "Hash of the last HUMAN-approved content — the drift baseline. Maintained by refresh.py: adopted from sha256 whenever a human sets status 'active' (including first observation of a new entry). pending-review means sha256 != approved_sha256 and stays until the architect rules. A WELL-FORMED value here (64 lowercase hex characters) is what makes an entry CITABLE: the gate refuses a citation to an entry whose baseline is missing or is not a digest, whatever its status, because listing a source is not the same as ruling on it. Absent is legal and deliberate on an entry the acquisition channel just admitted.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mtime": {
+          "description": "ISO8601 mtime recorded by refresh.py (placeholder allowed in the _example entry).",
+          "type": "string"
+        },
+        "size": {
+          "description": "Byte size recorded by refresh.py, paired with mtime as a fast-path change check.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "solution": {
+          "description": "Which knowledge/<solution>/ this source feeds. validate_manifest.py checks the dir exists.",
+          "type": "string",
+          "minLength": 1
+        },
+        "added": {
+          "description": "ISO date the source was approved by a human.",
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
