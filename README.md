@@ -45,3 +45,7 @@ python -m venv .venv
 
 Extracted on 2026-12-07 from a private architecture profile. Only the client-neutral parts
 were published; history was not carried over.
+
+## License
+
+Apache License 2.0. See `LICENSE`. Copyright 2026 Paulo Falcao.
